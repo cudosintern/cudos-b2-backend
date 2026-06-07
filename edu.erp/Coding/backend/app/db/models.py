@@ -5742,3 +5742,1017 @@ class CudosSuTemplateQstnOptions(Base):
     # Relationships
     question = relationship("CudosSuTemplateQuestions", back_populates="options")
     
+class CudosUserDesignation(Base):
+    __tablename__ = "cudos_user_designation"
+
+    designation_id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    designation_name = Column(String(40), nullable=False)
+    designation_description = Column(String(2000), nullable=False)
+
+    created_by = Column(Integer, ForeignKey("iems_users.id"), nullable=True)
+    modified_by = Column(Integer, ForeignKey("iems_users.id"), nullable=True)
+
+    created_date = Column(Date, nullable=True)
+    modified_date = Column(Date, nullable=True)
+
+class CudosUserDesignationList(Base):
+    __tablename__ = "cudos_user_designation_list"
+
+    user_designation_id = Column(Integer, primary_key=True, autoincrement=True)
+
+    user_id = Column(Integer, ForeignKey("iems_users.id", ondelete="CASCADE", onupdate="CASCADE"), nullable=False)
+    dept_id = Column(Integer, ForeignKey("iems_department.dept_id", ondelete="CASCADE", onupdate="CASCADE"), nullable=False)
+    designation = Column(MEDIUMINT(unsigned=True), nullable=False)
+    year = Column(Integer, nullable=False)   # MySQL YEAR(4) → Integer
+    created_by = Column(Integer, nullable=True)
+    modified_by = Column(Integer, nullable=True)
+    created_date = Column(DateTime, nullable=True)
+    modified_date = Column(DateTime, nullable=True)
+
+    # Relationships (optional but recommended)
+    user = relationship("IEMSUsers", foreign_keys=[user_id], viewonly=True)
+
+class CudosFacultyPhdGuidance(Base):
+    __tablename__ = "cudos_faculty_phd_guidance"
+
+    g_id = Column(Integer, primary_key=True, autoincrement=True)
+
+    guided_faculty = Column(
+        Integer,
+        ForeignKey("iems_users.id", ondelete="CASCADE", onupdate="CASCADE"),
+        nullable=False
+    )
+
+    year = Column(Date, nullable=True)
+
+    candidate_name = Column(String(500), nullable=False)
+    university_name = Column(String(1000), nullable=False)
+    phd_topic = Column(String(1000), nullable=False)
+
+    status = Column(Integer, nullable=False)
+
+class CudosMyQualification(Base):
+    __tablename__ = "cudos_my_qualification"
+
+    my_qua_id = Column(Integer, primary_key=True, autoincrement=True)
+
+    user_id = Column(
+        Integer,
+        ForeignKey("iems_users.id", ondelete="CASCADE", onupdate="CASCADE"),
+        nullable=False
+    )
+
+    degree = Column(
+        MEDIUMINT(unsigned=True),
+        ForeignKey(
+            "cudos_master_type_details.mt_details_id",
+            ondelete="CASCADE",
+            onupdate="CASCADE"
+        ),
+        nullable=True
+    )
+
+    university = Column(String(500), nullable=True)
+
+    yog = Column(Date, nullable=True)
+
+    specialization = Column(
+        Integer,
+        ForeignKey(
+            "iems_department.dept_id",
+            ondelete="CASCADE",
+            onupdate="CASCADE"
+        ),
+        nullable=True
+    )
+
+    specialization_detl = Column(String(500), nullable=True)
+
+    created_by = Column(Integer, nullable=True)
+    modified_by = Column(Integer, nullable=True)
+
+    created_date = Column(DateTime, nullable=True)
+    modified_date = Column(DateTime, nullable=True)
+
+    # Optional relationships
+    user = relationship("IEMSUsers", foreign_keys=[user_id], viewonly=True)
+
+class CudosUploadUserDataFiles(Base):
+    __tablename__ = "cudos_upload_user_data_files"
+
+    uload_id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(Integer)
+    table_ref_id = Column(Integer)  # qualification id
+    tab_ref_id = Column(String)
+    table_name = Column(String)
+
+    file_name = Column(String)
+    actual_date = Column(Date)
+    description = Column(String)
+
+    created_date = Column(DateTime, default=datetime.now)
+    created_by = Column(Integer)
+
+class CudosMyWorkLoad(Base):
+    __tablename__ = "cudos_my_workload"
+
+    my_wid = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(Integer)
+    dept_id = Column(Integer)
+    program_type = Column(Integer)
+    program = Column(Integer)
+
+    program_category = Column(String(255))
+    year = Column(String(50))
+
+    workload_percent = Column(Float, nullable=True)
+    workload_hours = Column(Float, nullable=True)
+
+    accademic_year = Column("accademic_year", Date)
+
+    work_type = Column(Integer)       # ✅ ID
+    type_of_work = Column(String(255))
+
+    created_by = Column(Integer)
+    created_date = Column(DateTime, default=datetime.now)
+
+    modified_by = Column(Integer)
+    modified_date = Column(DateTime)
+
+class CoudosCourseCompleted(Base):
+    __tablename__ = "cudos_course_completed"
+
+    course_id = Column(Integer, primary_key=True, index=True)
+    course_title = Column(String(45))
+    from_date = Column(Date)
+    to_date = Column(Date)
+    duration = Column(Integer)
+    platform = Column(String(45))
+
+    # ✅ ADD THESE
+    created_by = Column(Integer, nullable=False, default=1)
+    created_date = Column(DateTime, default=datetime.now)
+
+class CudosUserResearchJournalPublication(Base):
+    __tablename__ = "cudos_user_research_journal_publications"
+
+    id = Column(MEDIUMINT(unsigned=True), primary_key=True, autoincrement=True)
+
+    user_id = Column(
+        Integer,
+        ForeignKey(
+            "iems_users.id",
+            ondelete="CASCADE",
+            onupdate="CASCADE"
+        ),
+        nullable=True
+    )
+
+    title = Column(String(5000), nullable=True)
+
+    publication_title = Column(String(500), nullable=False)
+
+    publication_type = Column(
+        MEDIUMINT(unsigned=True),
+        ForeignKey(
+            "cudos_master_type_details.mt_details_id",
+            ondelete="CASCADE",
+            onupdate="CASCADE"
+        ),
+        nullable=False
+    )
+
+    publication_level = Column(
+        MEDIUMINT(unsigned=True),
+        ForeignKey(
+            "cudos_master_type_details.mt_details_id",
+            ondelete="CASCADE",
+            onupdate="CASCADE"
+        ),
+        nullable=False
+    )
+
+    co_authors = Column(String(5000), nullable=True)
+
+    citation_count = Column(String(100), nullable=True)
+
+    publication_online = Column(String(500), nullable=True)
+
+    hindex = Column("hindex", MEDIUMINT(unsigned=True), default=0)
+
+    i10_index = Column(MEDIUMINT(unsigned=True), default=0)
+
+    vol_no = Column(String(50), nullable=True)
+
+    issue_no = Column(String(5000), nullable=True)
+
+    pages = Column(String(5000), nullable=True)
+
+    publication_date = Column(String(10), nullable=True)
+
+    current_version_date = Column(Date, nullable=True)
+
+    issue_date = Column(Date, nullable=True)
+
+    issn = Column(String(5000), nullable=True)
+
+    doi = Column(String(5000), nullable=True)
+
+    sponsored_by = Column(String(5000), nullable=True)
+
+    publisher = Column(String(5000), nullable=True)
+
+    publication_online = Column(String(500), nullable=True)
+
+    index_terms = Column(String(5000), nullable=True)
+
+    amount = Column(Float, default=0)
+
+    status = Column(
+        MEDIUMINT(unsigned=True),
+        ForeignKey(
+            "cudos_master_type_details.mt_details_id",
+            ondelete="CASCADE",
+            onupdate="CASCADE"
+        ),
+        nullable=True
+    )
+
+    publication_prize_won = Column(String(500), nullable=True)
+
+    research_journal = Column(MEDIUMINT(unsigned=True), nullable=True)
+
+    abstract = Column(Text, nullable=True)
+
+    page_no = Column(String(50), nullable=True)
+
+    inst_affiliation_name = Column(String(1000), nullable=True)
+
+    impact_factor = Column(String(5000), nullable=True)
+
+    snip = Column(String(100), nullable=True)
+
+    sjr = Column(String(100), nullable=True)
+
+    conference_name = Column(String(200), nullable=True)
+
+    event_organizer_name = Column(String(200), nullable=True)
+
+    created_by = Column(Integer, nullable=True)
+
+    created_date = Column(DateTime, default=datetime.now)
+
+    modified_by = Column(Integer, nullable=True)
+
+    modified_date = Column(DateTime, nullable=True)
+
+    amt_utilized = Column(Float, default=0)
+
+    proj_outcome = Column(Float, default=0)
+
+    # Relationships
+    user = relationship(
+        "IEMSUsers",
+        foreign_keys=[user_id],
+        viewonly=True
+    )
+
+class CudosSponsoredProjects(Base):
+    __tablename__ = "cudos_sponsored_projects"
+
+    s_id = Column(MEDIUMINT(unsigned=True), primary_key=True, autoincrement=True)
+
+    user_id = Column(
+        Integer,
+        ForeignKey(
+            "iems_users.id",
+            ondelete="CASCADE",
+            onupdate="CASCADE"
+        ),
+        nullable=False
+    )
+
+    project_code = Column(String(5000), nullable=True)
+
+    project_title = Column(String(5000), nullable=False)
+
+    spo_oganization = Column(String(5000), nullable=False)
+
+    collaborating_organization = Column(String(5000), nullable=True)
+
+    investigator = Column(String(5000), nullable=False)
+
+    co_investigator = Column(String(5000), nullable=True)
+
+    amount = Column(Float, default=0)
+
+    sanc_dept = Column(String(255), nullable=True)
+
+    project_type = Column(String(255), nullable=True)
+
+    year = Column(String(10), nullable=True)
+
+    duration = Column(Integer, nullable=True)
+
+    abstract = Column(Text, nullable=True)
+
+    status = Column(
+        MEDIUMINT(unsigned=True),
+        ForeignKey(
+            "cudos_master_type_details.mt_details_id",
+            ondelete="CASCADE",
+            onupdate="CASCADE"
+        ),
+        nullable=True
+    )
+
+    spo_status = Column(String(255), nullable=True)
+
+    created_by = Column(Integer, nullable=True)
+
+    modified_by = Column(Integer, nullable=True)
+
+    created_date = Column(DateTime, default=datetime.now)
+
+    modified_date = Column(DateTime, nullable=True)
+
+class CudosUserPatent(Base):
+    __tablename__ = "cudos_user_patent"
+
+    patent_id = Column(
+        MEDIUMINT(unsigned=True),
+        primary_key=True,
+        autoincrement=True
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey(
+            "iems_users.id",
+            ondelete="CASCADE",
+            onupdate="CASCADE"
+        ),
+        nullable=False
+    )
+
+    patent_title = Column(String(5000), nullable=False)
+
+    inventors = Column(String(5000), nullable=True, default="")
+
+    patent_no = Column(String(5000), nullable=False)
+
+    abstract = Column(Text, nullable=False)
+
+    link = Column(String(5000), nullable=True, default="")
+
+    status = Column(
+        MEDIUMINT(unsigned=True),
+        ForeignKey(
+            "cudos_master_type_details.mt_details_id",
+            ondelete="CASCADE",
+            onupdate="CASCADE"
+        ),
+        nullable=True
+    )
+
+    patent_type = Column(
+        MEDIUMINT(unsigned=True),
+        ForeignKey(
+            "cudos_master_type_details.mt_details_id",
+            ondelete="CASCADE",
+            onupdate="CASCADE"
+        ),
+        nullable=True
+    )
+
+    created_by = Column(Integer, nullable=True)
+
+    modified_by = Column(Integer, nullable=True)
+
+    created_date = Column(DateTime, server_default=func.now())
+
+    modified_date = Column(
+        DateTime,
+        server_default=func.now(),
+        onupdate=func.now()
+    )
+
+    year = Column(Date, nullable=True)
+
+class CudosConsultancyProjects(Base):
+    __tablename__ = "cudos_consultancy_projects"
+
+    c_id = Column(
+        MEDIUMINT(unsigned=True),
+        primary_key=True,
+        autoincrement=True
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey(
+            "iems_users.id",
+            ondelete="CASCADE",
+            onupdate="CASCADE"
+        ),
+        nullable=False
+    )
+
+    project_code = Column(String(5000), nullable=False)
+
+    project_title = Column(String(5000), nullable=False)
+
+    client = Column(String(5000), nullable=False)
+
+    user_role = Column(
+        MEDIUMINT(unsigned=True),
+        ForeignKey(
+            "cudos_master_type_details.mt_details_id",
+            ondelete="CASCADE",
+            onupdate="CASCADE"
+        ),
+        nullable=False
+    )
+
+    consultant = Column(String(5000), nullable=False)
+
+    co_consultant = Column(String(5000))
+
+    amount = Column(DECIMAL(19, 2), nullable=False)
+
+    abstract = Column(Text)
+
+    status = Column(
+        MEDIUMINT(unsigned=True),
+        ForeignKey(
+            "cudos_master_type_details.mt_details_id",
+            ondelete="CASCADE",
+            onupdate="CASCADE"
+        )
+    )
+
+    year = Column(Date)
+
+    completion_year = Column(Date)
+
+    created_by = Column(Integer)
+
+    modified_by = Column(Integer)
+
+    created_date = Column(DateTime, server_default=func.now())
+
+    modified_date = Column(
+        DateTime,
+        server_default=func.now(),
+        onupdate=func.now()
+    )
+
+class CudosFcStudInnovativeProjects(Base):
+    __tablename__ = "cudos_fc_stud_innovative_projects"
+
+    fcsip_id = Column(
+        MEDIUMINT(unsigned=True),
+        primary_key=True,
+        autoincrement=True
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey(
+            "iems_users.id",
+            ondelete="CASCADE",
+            onupdate="CASCADE"
+        ),
+        nullable=False
+    )
+
+    event_name = Column(String(5000), nullable=False)
+
+    date_of_event = Column(Date, nullable=False)
+
+    place_of_event = Column(String(5000), nullable=False)
+
+    website = Column(String(5000))
+
+    created_by = Column(Integer)
+
+    modified_by = Column(Integer)
+
+    created_date = Column(DateTime, server_default=func.now())
+
+    modified_date = Column(
+        DateTime,
+        server_default=func.now(),
+        onupdate=func.now()
+    )
+
+class CudosUserAwardsHonours(Base):
+    __tablename__ = "cudos_user_awards_honours"
+
+    award_id = Column(Integer, primary_key=True, index=True)
+
+    user_id = Column(Integer, ForeignKey("iems_users.id"))
+
+    award_name = Column(String(5000), nullable=False)
+
+    award_for = Column(String(5000), nullable=False)
+
+    spo_oganization = Column(String(5000))
+
+    venue = Column(String(5000))
+
+    remarks = Column(String(5000))
+
+    cash_award = Column(DECIMAL(19, 2), default=0)
+
+    year = Column(YEAR)
+
+    created_by = Column(Integer)
+
+    modified_by = Column(Integer)
+
+    created_date = Column(DateTime, default=func.now())
+
+    modified_date = Column(DateTime, default=func.now(), onupdate=func.now())
+
+class CudosUserTextReferenceBook(Base):
+    __tablename__ = "cudos_user_text_reference_book"
+
+    text_ref_id = Column(Integer, primary_key=True, index=True)
+
+    user_id = Column(Integer)
+    book_no = Column(String(5000))
+    book_title = Column(String(5000))
+    author_id = Column(Integer)
+    co_author = Column(String(5000))
+    published_by = Column(String(5000))
+    printed_at = Column(String(5000))
+    isbn_no = Column(String(5000))
+    about_book = Column(String(5000))
+    book_type = Column(Integer)
+    book_type_name = Column(String(150))
+    chapters = Column(String(5000))
+    no_of_chapters = Column(Integer)
+    book_in_the_language = Column(String(500))
+    created_by = Column(Integer)
+    modified_by = Column(Integer)
+    created_date = Column(DateTime)
+    modified_date = Column(DateTime)
+    year_of_publication = Column(Date)
+    copright_year = Column(Date)
+
+class CudosBookChapter(Base):
+    __tablename__ = "cudos_book_chapter"
+
+    bc_id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("iems_users.id"))
+
+    book_title = Column(String(200), nullable=False)
+    chapter_title = Column(String(200), nullable=False)
+
+    authors = Column(String(200))
+    editor = Column(String(200))
+    isbn_no = Column(String(2000))
+
+    description = Column(Text, nullable=True)
+    publisher_details = Column(String(5000))
+
+    created_by = Column(Integer)
+    modified_by = Column(Integer)
+
+    created_date = Column(DateTime, default=func.now())
+    modified_date = Column(DateTime, default=func.now(), onupdate=func.now())
+
+    year = Column(Date)
+
+class CudosUserFellowshipScholar(Base):
+    __tablename__ = "cudos_user_fellowship_scholar"
+
+    scholar_id = Column(Integer, primary_key=True, index=True)
+
+    user_id = Column(
+        Integer,
+        ForeignKey("iems_users.id", ondelete="CASCADE", onupdate="CASCADE"),
+        nullable=False,
+    )
+
+    fellow_scholar_for = Column(String(5000), nullable=False)
+
+    awarded_by = Column(String(5000), nullable=False)
+
+    awardee_name = Column(String(5000), nullable=True)
+
+    year = Column(Date, nullable=False)
+
+    end_year = Column(Date, nullable=False)
+
+    amount = Column(Numeric(19, 2), nullable=False)
+
+    abstract = Column(String(5000), nullable=False)
+
+    type = Column(
+        Integer,
+        ForeignKey(
+            "cudos_master_type_details.mt_details_id",
+            ondelete="CASCADE",
+            onupdate="CASCADE",
+        ),
+        nullable=True,
+    )
+
+    created_by = Column(Integer, nullable=True)
+
+    modified_by = Column(Integer, nullable=True)
+
+    created_date = Column(DateTime, default=func.now())
+
+    modified_date = Column(
+        DateTime,
+        default=func.now(),
+        onupdate=func.now(),
+    )
+
+class UserTrainingWorkshopConference(Base):
+    __tablename__ = "cudos_user_training_workshop_conference"
+
+    twc_id = Column(Integer, primary_key=True, index=True)
+
+    user_id = Column(Integer, nullable=False)
+
+    program_title = Column(String(1000), nullable=False)
+
+    user_role = Column(String(500))
+
+    event_organizer = Column(String(500))
+
+    collaboration = Column(String(500))
+
+    no_of_participants = Column(Integer)
+
+    venue = Column(String(1000))
+
+    fees = Column(Float)
+
+    hours = Column(Integer)
+
+    minute = Column(Integer)
+
+    from_date = Column(Date)
+
+    to_date = Column(Date)
+
+    objective = Column(Text)
+
+    sponsored_by = Column(String(5000))
+
+    level = Column(Integer)
+
+    created_by = Column(Integer)
+
+    modified_by = Column(Integer)
+
+    created_date = Column(DateTime)
+
+    modified_date = Column(DateTime)
+
+class UserTrainingTypeRole(Base):
+    __tablename__ = "cudos_user_training_type_role"
+
+    ttr = Column(Integer, primary_key=True, index=True)
+
+    user_id = Column(Integer, nullable=False)
+
+    twc_id = Column(Integer, nullable=False)
+
+    training_type = Column(Integer)
+
+    role = Column(Integer)
+
+    created_by = Column(Integer)
+
+    modified_by = Column(Integer)
+
+    created_date = Column(DateTime)
+
+    modified_date = Column(DateTime)
+
+class UserTrainingWorkshopConferenceAttended(Base):
+    __tablename__ = "cudos_user_training_workshop_conference_attended"
+
+    twca_id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+
+    user_id = Column(Integer, ForeignKey("iems_users.id"), nullable=False)
+
+    program_title = Column(String(1000), nullable=False)
+
+    event_organizer = Column(String(5000), nullable=False)
+
+    venue = Column(String(1000), nullable=False)
+
+    fees = Column(Integer, nullable=True)
+
+    from_date = Column(Date, nullable=False)
+
+    to_date = Column(Date, nullable=False)
+
+    highlight = Column(String(5000), nullable=False)
+
+    user_role = Column(
+        Integer,
+        ForeignKey("cudos_master_type_details.mt_details_id"),
+        nullable=False
+    )
+
+    user_role_specify = Column(String(500), nullable=True)
+
+    invited = Column(
+        Integer,
+        ForeignKey("cudos_master_type_details.mt_details_id"),
+        nullable=False
+    )
+
+    level = Column(
+        Integer,
+        ForeignKey("cudos_master_type_details.mt_details_id"),
+        nullable=False
+    )
+
+    training_type = Column(
+        Integer,
+        ForeignKey("cudos_master_type_details.mt_details_id"),
+        nullable=False
+    )
+
+    attended_conducted_type = Column(
+        Integer,
+        ForeignKey("cudos_master_type_details.mt_details_id"),
+        nullable=False
+    )
+
+    created_by = Column(Integer, nullable=True)
+    modified_by = Column(Integer, nullable=True)
+
+    created_date = Column(DateTime, default=datetime.utcnow)
+    modified_date = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+from sqlalchemy import Column, Integer, String, Date
+from app.core.database import Base
+
+
+class TechnicalSpecialLectureDelivered(Base):
+    __tablename__ = "cudos_tech_delivery"
+
+    topic_id = Column(Integer, primary_key=True, index=True)
+    topic_of_lecture = Column(String(45), nullable=False)
+    nationality = Column(String(45), nullable=False)
+    date = Column(Date, nullable=False)
+    institution = Column(String(45), nullable=False)
+    created_by = Column(String(45), nullable=False)
+    created_date = Column(String(45), nullable=False)
+
+class ResearchProjects(Base):
+    __tablename__ = "cudos_research_projects"
+
+    research_id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+        autoincrement=True
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey("iems_users.id", ondelete="CASCADE", onupdate="CASCADE"),
+        nullable=False
+    )
+
+    program_title = Column(String(1000), nullable=False)
+
+    user_role = Column(
+        Integer,
+        ForeignKey(
+            "cudos_master_type_details.mt_details_id",
+            ondelete="CASCADE",
+            onupdate="CASCADE"
+        ),
+        nullable=False
+    )
+
+    team_members = Column(String(1000), nullable=True)
+
+    sanctioned_date = Column(Date, nullable=False)
+
+    duration = Column(Integer, nullable=True)
+
+    funding_agency = Column(String(5000), nullable=True)
+
+    # FIXED
+    amount = Column(Integer, nullable=True)
+
+    # FIXED
+    amt_utilized = Column(Integer, nullable=True)
+
+    proj_outcome = Column(String(500), nullable=True)
+
+    status = Column(
+        Integer,
+        ForeignKey(
+            "cudos_master_type_details.mt_details_id",
+            ondelete="CASCADE",
+            onupdate="CASCADE"
+        ),
+        nullable=False
+    )
+
+    collabration = Column(String(5000), nullable=True)
+
+    created_by = Column(Integer, nullable=True)
+
+    modified_by = Column(Integer, nullable=True)
+
+    created_date = Column(
+        TIMESTAMP,
+        server_default=func.current_timestamp()
+    )
+
+    modified_date = Column(
+        TIMESTAMP,
+        server_default=func.current_timestamp(),
+        onupdate=func.current_timestamp()
+    )
+
+class ProfessionalBodies(Base):
+    __tablename__ = "cudos_professional_bodies"
+
+    prof_body_id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+        autoincrement=True
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey("iems_users.id", ondelete="CASCADE", onupdate="CASCADE"),
+        nullable=False
+    )
+
+    organization_name = Column(String(1000), nullable=False)
+
+    membership_no = Column(String(100), nullable=False)
+
+    membership_type = Column(String(100), nullable=False)
+
+    from_date = Column(Date, nullable=True)
+
+    to_date = Column(Date, nullable=True)
+
+    description = Column(Text, nullable=True)
+
+    created_by = Column(Integer, nullable=True)
+
+    modified_by = Column(Integer, nullable=True)
+
+    created_date = Column(DateTime, default=func.now())
+
+    modified_date = Column(
+        DateTime,
+        default=func.now(),
+        onupdate=func.now()
+    )
+
+class CudosBoardMember(Base):
+    __tablename__ = "cudos_board_member"
+
+    members_id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+
+    member_position = Column(Text, nullable=False)
+
+    journal_name = Column(String(255), nullable=False)
+
+    created_by = Column(String(45), nullable=True)
+
+    created_date = Column(
+        TIMESTAMP,
+        server_default=func.current_timestamp()
+    )
+
+class CudosAcademyData(Base):
+    __tablename__ = "cudos_academy_data"
+
+    acd_member_id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+        autoincrement=True
+    )
+
+    academy = Column(String(255), nullable=False)
+
+    institute_name = Column(String(255), nullable=False)
+
+    created_by = Column(String(45), nullable=True)
+
+    created_date = Column(
+        TIMESTAMP,
+        server_default=func.current_timestamp()
+    )
+
+class FacultyInternshipTrainingIndustry(Base):
+    __tablename__ = "cudos_fc_intrn_train_collab_industry"
+
+    fc_itci_id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+        autoincrement=True
+    )
+
+    user_id = Column(
+        Integer,
+        ForeignKey("iems_users.id", ondelete="CASCADE", onupdate="CASCADE"),
+        nullable=False
+    )
+
+    user_itci_name = Column(String(5000), nullable=False)
+
+    user_itci_comp_place = Column(String(5000), nullable=False)
+
+    outcome_itci = Column(String(5000), nullable=True)
+
+    duration = Column(Integer, nullable=False)
+
+    duration_unit = Column(
+        Integer,
+        ForeignKey(
+            "cudos_unit.unit_id",
+            ondelete="SET NULL",
+            onupdate="CASCADE"
+        ),
+        nullable=True
+    )
+
+    ass_year = Column(Date, nullable=False)
+
+    created_by = Column(Integer, nullable=True)
+
+    modified_by = Column(Integer, nullable=True)
+
+    created_date = Column(DateTime, default=func.now())
+
+    modified_date = Column(
+        DateTime,
+        default=func.now(),
+        onupdate=func.now()
+    )
+
+class CudosUnit(Base):
+    __tablename__ = "cudos_unit"
+
+    unit_id = Column(
+        Integer,
+        primary_key=True,
+        index=True,
+        autoincrement=True
+    )
+
+    unit_name = Column(String(40), nullable=False)
+
+    unit_description = Column(
+        String(2000),
+        nullable=False
+    )
+
+    created_by = Column(Integer, nullable=True)
+
+    modified_by = Column(Integer, nullable=True)
+
+    created_date = Column(Date, nullable=True)
+
+    modified_date = Column(Date, nullable=True)
+
+class CudosDeptMissionMap(Base):
+    __tablename__ = "cudos_dept_mission_map"
+
+    map_id = Column(Integer, primary_key=True, autoincrement=True)
+    dept_id = Column(Integer, ForeignKey("iems_department.dept_id"), nullable=False)
+
+    dept_vision = Column(Text)
+    dept_mission = Column(Text)
+
+    year = Column(String(100))
+
+    modified_by = Column(Integer)
+    modified_date = Column(Date)
+
+class CudosDeptMissionElementMap(Base):
+    __tablename__ = "cudos_dept_mission_element_map"
+
+    dept_me_map_id = Column(Integer, primary_key=True, autoincrement=True)
+    dept_id = Column(Integer, ForeignKey("iems_department.dept_id"), nullable=False)
+    map_id = Column(Integer, ForeignKey("cudos_dept_mission_map.map_id"), nullable=False)
+
+    dept_me = Column(Text)
+
+    modified_by = Column(Integer)
+    modified_date = Column(Date)

@@ -1006,6 +1006,15 @@ def fetch_section_list_service(section_request, db: Session, current_user: str):
 #     except Exception as e:
 #         raise e
 
+# @router.get("/get_physically_challenged_descriptions")
+# def get_physically_challenged_descriptions(db: Session):
+#     try:
+#         descriptions = db.query(PhysicallyChallengedDescription).all()
+#         data = [{"pc_description_id": desc.pc_description_id, "description": desc.description} for desc in descriptions]
+#         return data
+#     except Exception as e:
+#         raise e
+    
 @router.get("/country_list")
 def country_list(
         current_user: str = Depends(get_current_user), org_id: int = Header(...),

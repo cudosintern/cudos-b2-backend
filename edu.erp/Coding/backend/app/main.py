@@ -3,11 +3,13 @@ from app.api.v1.routes import router as api_router
 from fastapi.middleware.cors import CORSMiddleware
 from app.db.models import Base
 from app.core.database import engine
+from fastapi.staticfiles import StaticFiles
 # Disabled auto table creation - database schema is already finalized in HeidiSQL
 # Base.metadata.create_all(bind=engine)
 
 app = FastAPI()
-
+from fastapi.staticfiles import StaticFiles
+app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
 origins = [
     "http://localhost:3000",  # React frontend URL
     "http://10.91.0.213:3001",  # UAT React frontend URL

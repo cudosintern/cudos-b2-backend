@@ -6,8 +6,35 @@ from app.db.models import IEMSDepartment, IEMProgram, IEMSAcademicBatch, IEMSeme
 from app.core.database import get_db
 from app.utils.auth_helper import get_current_user
 from app.utils.http_return_helper import returnSuccess, returnException
+from app.api.v1.cudo_module.faculty_contribution.faculty_profile.faculty_profile_api import router as faculty_profile_router
+from app.api.v1.cudo_module.faculty_contribution.faculty_workload.faculty_workload_api import router as faculty_workload_router
+from app.api.v1.cudo_module.faculty_contribution.course_completed.course_completed_api import router as course_completed_router
+from app.api.v1.cudo_module.faculty_contribution.research_publication.research_publication_api import router as research_publication_router
+from app.api.v1.cudo_module.faculty_contribution.sponsored_projects.sponsored_projects_api import router as sponsored_projects_router
+from app.api.v1.cudo_module.faculty_contribution.patentInnovation_activities.patentInnovation_activities_api import router as patentInnovation_activities_router
+from app.api.v1.cudo_module.faculty_contribution.consultancy_testing_projects.consultancyTesting_projects_api import router as consultancy_testing_router
+from app.api.v1.cudo_module.faculty_contribution.award_honors.award_honors_api import router as award_honors_router
+from app.api.v1.cudo_module.faculty_contribution.book_published.book_published_api import router as book_published_router
+from app.api.v1.cudo_module.faculty_contribution.book_chapter.book_chapter_api import router as book_chapter_router
+from app.api.v1.cudo_module.faculty_contribution.fellowship_scholarship.fellowship_scholarship_api import router as fellowship_scholarship_router
+from app.api.v1.cudo_module.faculty_contribution.conference_seminar_workshop_organized.conference_seminar_workshop_organized_api import router as conference_seminar_router
+from app.api.v1.cudo_module.faculty_contribution.seminar_workshop_attended.seminar_workshop_attended_api import router as seminar_router
+from app.api.v1.cudo_module.faculty_contribution.technical_special_lecture_delivered.technical_special_lecture_delivered_api import router as technical_special_lecture_router
+from app.api.v1.cudo_module.faculty_contribution.research_projects.research_projects_api import router as research_projects_router
+from app.api.v1.cudo_module.faculty_contribution.professional_bodies.professional_bodies_api import router as professional_bodies_router
+from app.api.v1.cudo_module.faculty_contribution.journal_editorial_board_member.journal_editorial_board_member_api import journal_editorial_board_member_router
+from app.api.v1.cudo_module.faculty_contribution.member_of_academic_administrative_cocurricular_bodies.member_of_academic_administrative_cocurricular_bodies_api import academy_router
+from app.api.v1.cudo_module.faculty_contribution.faculty_internship_training_with_industry.faculty_internship_training_with_industry_api import router as internship_router
+from app.api.v1.cudo_module.faculty_contribution.econtent_development_certifications.econtent_development_certifications_api import router as econtent_router
+from app.api.v1.cudo_module.reports.faculty_reports_profile.faculty_reports_profile_api import router as faculty_reports_profile_router
+from app.api.v1.cudo_module.reports.faculty_contribution_data.faculty_contribution_data_api import router as faculty_contribution_data_router
+from app.api.v1.cudo_module.reports.department_vision_mission.department_vision_mission_api import router as department_vision_mission_router
 
 from ...api.auth import login, register, refresh_token
+from app.api.v1.cudo_module.survey.manage_su_question_types.api.question_type_api import router as question_type_router
+from app.api.v1.cudo_module.survey.manage_stakeholder_groups.api.stakeholder_group_api import router as stakeholder_group_router
+from app.api.v1.cudo_module.survey.manage_response_templates.api.response_template_api import router as response_template_router
+from app.api.v1.cudo_module.survey.manage_stakeholder.api.stakeholder_detail_api import router as stakeholder_detail_router
 # from ...api.v1.home import dashboard_info 
 # from ...api.v1.configurations.all_master import all_master
 # from ...api.v1.configurations.usermaster import user_master
@@ -1230,8 +1257,186 @@ from app.api.v1.cudo_module.po_pso.pso_api import router as pso_router
 
 router.include_router(pso_router, prefix="/cudos/po", tags=["PO/PSO"]
 )
+# Dropdown APIs for Manage CIA Question Paper & Rubrics
+# from app.api.v1.cudo_module.manage_cia_qp_and_rubrics.dropdown_api import (
+#     get_departments_logic,
+#     get_programs_logic,
+#     get_curriculums_logic,
+#     get_terms_logic,
+#     get_courses_logic
+# )
 
-from app.api.v1.cudo_module.survey.manage_su_question_types.api.question_type_api import router as question_type_router
+@router.get("/configuration/cudo_module/manage_cia_qp_and_rubrics/get_departments", tags=["Manage CIA QP and Rubrics"])
+def get_departments(
+    current_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    return get_departments_logic(db, 0)  # Dummy value, ignored by logic
+
+@router.get("/configuration/cudo_module/manage_cia_qp_and_rubrics/get_programs", tags=["Manage CIA QP and Rubrics"])
+def get_programs(
+    current_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    return get_programs_logic(db, 0, None)  # Dummy values, ignored by logic
+
+@router.get("/configuration/cudo_module/manage_cia_qp_and_rubrics/get_curriculums", tags=["Manage CIA QP and Rubrics"])
+def get_curriculums(
+    current_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    return get_curriculums_logic(db, 0, None)  # Dummy values, ignored by logic
+
+@router.get("/configuration/cudo_module/manage_cia_qp_and_rubrics/get_terms", tags=["Manage CIA QP and Rubrics"])
+def get_terms(
+    current_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    return get_terms_logic(db, 0, None)  # Dummy values, ignored by logic
+
+@router.get("/configuration/cudo_module/manage_cia_qp_and_rubrics/get_courses", tags=["Manage CIA QP and Rubrics"])
+def get_courses(
+    current_user: dict = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    return get_courses_logic(db, 0, None, None)  # Dummy values, ignored by logic
+
+router.include_router(
+    faculty_profile_router,
+    prefix="/faculty-profile",
+    tags=["Faculty Profile"]
+)
+
+router.include_router(
+    faculty_workload_router,
+    prefix="/faculty-workload",
+    tags=["Faculty Workload"]
+)
+
+router.include_router(
+    course_completed_router,
+    prefix="/course-completed",
+    tags=["Course Completed"]
+)
+router.include_router(
+    research_publication_router,
+    prefix="/research-publication",
+    tags=["Research Publication"]
+)
+
+router.include_router(
+    sponsored_projects_router,
+    prefix="/sponsored-projects",
+    tags=["Sponsored Projects & Consultancy Work"]
+)
+
+router.include_router(
+    patentInnovation_activities_router,
+    prefix="/patentInnovation_activities",
+    tags=["Patent, Innovation & Development activities"]
+)
+
+router.include_router(
+    consultancy_testing_router,
+    prefix="/consultancy-testing-projects",
+    tags=["Consultancy Testing Projects"]
+)
+
+router.include_router(
+    award_honors_router,
+    prefix="/award-honors",
+    tags=["Award & Honors"]
+)
+
+router.include_router(
+    book_published_router,
+    prefix="/book-published",
+    tags=["Book Published"]
+)
+
+router.include_router(
+    book_chapter_router,
+    prefix="/book-chapter",
+    tags=["Book Chapter"]
+)
+
+router.include_router(
+    fellowship_scholarship_router,
+    prefix="/fellowship-scholarship",
+    tags=["Fellowship / Scholarship"]
+)
+
+router.include_router(
+    conference_seminar_router,
+    prefix="/conference-seminar",
+    tags=["Conference/ Seminar / Workshop Organized"]
+)
+
+router.include_router(
+    seminar_router,
+    prefix="/seminar-workshop-attended",
+    tags=["Seminar / Training / Development / Workshop Attended"],
+)
+
+router.include_router(
+    technical_special_lecture_router,
+    prefix="/technical-special-lecture-delivered",
+    tags=["Technical Special Lecture Delivered"],
+)
+
+router.include_router(
+    research_projects_router,
+    prefix="/research-project",
+    tags=["Research Projects"],
+)
+
+router.include_router(
+    professional_bodies_router,
+    prefix="/professional-bodies",
+    tags=["Professional Bodies"],
+)
+
+router.include_router(
+    journal_editorial_board_member_router,
+    prefix="/journal-editorial-board-member",
+    tags=["Journal Editorial Board Member"],
+)
+
+router.include_router(
+    academy_router,
+    prefix="/academy-data",
+    tags=["Member of academic/ administrative / cocurricular bodies"]
+)
+
+router.include_router(
+    internship_router,
+    prefix="/faculty-internship-training-industry",
+    tags=["Faculty Internship Training Industry"]
+)
+
+router.include_router(
+    econtent_router,
+    prefix="/faculty-econtent-development-certification",
+    tags=["Faculty EContent Development Certification"]
+)
+
+router.include_router(
+    faculty_reports_profile_router,
+    prefix="/faculty-reports-profile",
+    tags=["Faculty Reports Profile"]
+)
+
+router.include_router(
+    faculty_contribution_data_router,
+    prefix="/faculty-contribution-data",
+    tags=["Faculty Contribution Data"]
+)
+
+router.include_router(
+    department_vision_mission_router,
+    prefix="/department-vision-mission",
+    tags=["Department Vision & Mission"]
+)
 
 router.include_router(
     question_type_router, 
@@ -1239,23 +1444,17 @@ router.include_router(
     tags=["Survey Question Type"]
 )
 
-from app.api.v1.cudo_module.survey.manage_stakeholder_groups.api.stakeholder_group_api import router as stakeholder_group_router
-
 router.include_router(
     stakeholder_group_router, 
     prefix="/cudos/survey/stakeholder_group", 
     tags=["Survey Stakeholder Group"]
 )
 
-from app.api.v1.cudo_module.survey.manage_response_templates.api.response_template_api import router as response_template_router
-
 router.include_router(
     response_template_router, 
     prefix="/cudos/survey/response_template", 
     tags=["Survey Response Template"]
 )
-
-from app.api.v1.cudo_module.survey.manage_stakeholder.api.stakeholder_detail_api import router as stakeholder_detail_router
 
 router.include_router(
     stakeholder_detail_router,
