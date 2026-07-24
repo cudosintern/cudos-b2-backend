@@ -2261,6 +2261,7 @@ class IEMOrganisation(Base):
     __tablename__ = 'iems_organisation'
 
     org_id = Column(Integer, primary_key=True, autoincrement=True)
+    org_type = Column(String(10), nullable=True)
     org_name = Column(String(500), nullable=False)
     org_society = Column(String(200), nullable=True)
     org_desc = Column(String(2500), nullable=True)
@@ -2274,6 +2275,9 @@ class IEMOrganisation(Base):
     org_type_id = Column(Integer, nullable=True)
     profile_image = Column(String(45), nullable=True)
     other_profile_image = Column(String(45), nullable=True)
+    univ_type_flag = Column(Integer, nullable=True, default=0)
+    tee_section_flag = Column(Integer, nullable=True, default=0)
+    mte_flag = Column(Integer, nullable=True, default=0)
 
 
 class IEMOrganisationType(Base):
@@ -5326,7 +5330,7 @@ class CudosStudentAssessment(Base):
 
     # ✅ Other Fields
     status_flag = Column(Integer, default=1, nullable=True)
-    crclm_name = Column(String(100), nullable=True)
+    crclm_name = Column('academic_batch_name', String(100), nullable=True)
 
     modified_by = Column(Integer, nullable=True)
     modify_date = Column(DateTime, nullable=True)
@@ -5385,7 +5389,7 @@ class CudosSuStudentStakeholderDetails(Base):
     stakeholder_group_id = Column(Integer, ForeignKey('cudos_su_stakeholder_groups.stakeholder_group_id', ondelete='CASCADE', onupdate='CASCADE'), nullable=True)
     dept_id = Column(Integer, ForeignKey('iems_department.dept_id', ondelete='CASCADE', onupdate='CASCADE'), nullable=True)
     pgm_id = Column(Integer, ForeignKey('iems_program.pgm_id', ondelete='CASCADE', onupdate='CASCADE'), nullable=True)
-    crclm_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    # crclm_id = Column(MEDIUMINT(unsigned=True), nullable=True)
     section_id = Column(MEDIUMINT(unsigned=True), ForeignKey('cudos_master_type_details.mt_details_id', ondelete='CASCADE', onupdate='CASCADE'), nullable=True)
     user_id = Column(Integer, nullable=True)
     roll_number = Column(String(10), nullable=True)
@@ -6756,3 +6760,505 @@ class CudosDeptMissionElementMap(Base):
 
     modified_by = Column(Integer)
     modified_date = Column(Date)
+
+
+# ==============================================================================
+# ATTAINMENT SUBDOMAIN MODELS (NEWLY ADDED)
+# ==============================================================================
+# The following database tables are defined centrally here for CO Attainment (MTE)
+# and First Year Course Attainment (CCE, MTE, SEE) modules:
+
+class CudosCourseCloOwner(Base):
+    __tablename__ = 'cudos_course_clo_owner'
+
+    oid = Column(Integer, primary_key=True, autoincrement=True)
+    academic_batch_id = Column(Integer, nullable=False)
+    semester_id = Column(Integer, nullable=False)
+    crs_id = Column(Integer, nullable=False)
+    clo_owner_id = Column(Integer, nullable=True)
+    dept_id = Column(Integer, nullable=False)
+    last_date = Column(Date, nullable=True)
+    created_by = Column(Integer, nullable=True)
+    modified_by = Column(Integer, nullable=True)
+    created_date = Column(Date, nullable=True)
+    modified_date = Column(Date, nullable=True)
+    mte_finalize_flag = Column(Integer, nullable=True)
+
+
+class CudosOrgConfig(Base):
+    __tablename__ = 'cudos_org_config'
+    
+    org_config_id = Column(Integer, primary_key=True, autoincrement=True)
+    org_id = Column(Integer, nullable=False)
+    config = Column(String(50), nullable=True)
+    value = Column(String(50), nullable=True)
+    value_description = Column(Text, nullable=True)
+
+
+class CudosDashboard(Base):
+    __tablename__ = "cudos_dashboard"
+
+    dashboard_id = Column(Integer, primary_key=True, autoincrement=True)
+    academic_batch_id = Column(Integer, nullable=True)
+    entity_id = Column(Integer, nullable=False)
+    particular_id = Column(Integer, nullable=True)
+    sender_id = Column(Integer, nullable=False)
+    receiver_id = Column(Integer, nullable=False)
+    url = Column(String(500), nullable=False)
+    description = Column(String(2000), nullable=False)
+    state = Column(Integer, nullable=False)
+    status = Column(Integer, nullable=True)
+    action_date = Column(Date, nullable=True)
+    action_by = Column(Integer, nullable=True)
+
+
+class CudosTierIISectionCloAoAttainment(Base):
+    __tablename__ = 'cudos_tier_ii_section_clo_ao_attainment'
+    
+    id = Column("sclo_ao_id", MEDIUMINT(unsigned=True), primary_key=True, autoincrement=True)
+    sclo_ao_id = synonym("id")
+    assess_type = Column(MEDIUMINT(unsigned=True), nullable=True)
+    ao_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    academic_batch_id = Column(Integer, nullable=True)
+    semester_id = Column(Integer,  nullable=True)
+    crs_id = Column(Integer, nullable=True)
+    section_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    clo_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    average_direct_attainment = Column(Float, nullable=True)
+    threshold_direct_attainment = Column(Float, nullable=True)
+    attainment_level = Column(Float, nullable=True)
+    created_by = Column(Integer, nullable=True)
+    created_date = Column(Date, nullable=True)
+    modified_by = Column(Integer,  nullable=True)
+    modified_date = Column(Date, nullable=True)
+
+
+class CudosTierIISectionCloOverallCiaAttainment(Base):
+    __tablename__ = 'cudos_tier_ii_section_clo_overall_cia_attainment'
+    
+    clo_oa_id = Column(MEDIUMINT(unsigned=True), primary_key=True, autoincrement=True)
+    assess_type = Column(MEDIUMINT(unsigned=True), nullable=True)
+    ao_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    academic_batch_id = Column(Integer, nullable=True)
+    semester_id = Column(Integer, nullable=True)
+    crs_id = Column(Integer, nullable=True)
+    section_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    clo_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    individual_weightage = Column(MEDIUMINT(unsigned=True), nullable=True)
+    individual_da_percentage = Column(Float, nullable=True)
+    average_clo_da_attainment = Column(Float, nullable=True)
+    threshold_clo_da_attainment = Column(Float, nullable=True)
+    attainment_level = Column(Float, nullable=True)
+    created_by = Column(Integer, nullable=True)
+    created_date = Column(Date, nullable=True)
+    modified_by = Column(Integer, nullable=True)
+    modified_date = Column(Date, nullable=True)
+
+
+class CudosTierIIStudentSectionCloAoAttainment(Base):
+    __tablename__ = 'cudos_tier_ii_student_section_clo_ao_attainment'
+    
+    id = Column("ssclo_ao_id", Integer, primary_key=True, autoincrement=True)
+    student_sclo_ao_id = synonym("id")
+    assess_type = Column(Integer, nullable=True)
+    ao_id = Column(Integer, nullable=True)
+    academic_batch_id = Column(Integer, nullable=True)
+    semester_id = Column(Integer, nullable=True)
+    crs_id = Column(Integer, nullable=True)
+    section_id = Column(Integer, nullable=True)
+    student_name = Column(String(100), nullable=True)
+    student_usn = Column(String(50), nullable=True)
+    clo_id = Column(Integer, nullable=True)
+    average_direct_attainment = Column(Float, nullable=True)
+    threshold_direct_attainment = Column(Float, nullable=True)
+    attainment_level = Column(Float, nullable=True)
+    created_by = Column(Integer, nullable=True)
+    created_date = Column(Date, nullable=True)
+    modified_by = Column(Integer, nullable=True)
+    modified_date = Column(Date, nullable=True)
+
+
+class CudosTierIIStudentSectionCloOverallCiaAttainment(Base):
+    __tablename__ = 'cudos_tier_ii_student_section_clo_overall_cia_attainment'
+    
+    id = Column("std_sclo_id", Integer, primary_key=True, autoincrement=True)
+    academic_batch_id = Column(Integer, nullable=True)
+    semester_id = Column(Integer, nullable=True)
+    crs_id = Column(Integer, nullable=True)
+    section_id = Column(Integer, nullable=True)
+    student_name = Column(String(100), nullable=True)
+    student_usn = Column(String(50), nullable=True)
+    clo_id = Column(Integer, nullable=True)
+    cia_weightage = Column(Integer, nullable=True)
+    average_clo_data_attainment = Column("average_ao_direct_attainment", Float, nullable=True)
+    threshold_clo_data_attainment = Column("threshold_ao_direct_attainment", Float, nullable=True)
+    average_ao_direct_attainment = synonym("average_clo_data_attainment")
+    threshold_ao_direct_attainment = synonym("threshold_clo_data_attainment")
+    attainment_level = Column(Float, nullable=True)
+    created_by = Column(Integer, nullable=True)
+    created_date = Column(Date, nullable=True)
+    modified_by = Column(Integer, nullable=True)
+    modified_date = Column(Date, nullable=True)
+
+
+class CudosTier1StudentSectionCloAoAttainment(Base):
+    __tablename__ = "cudos_tier1_student_section_clo_ao_attainment"
+
+    id = Column("ssclo_ao_id", Integer, primary_key=True, autoincrement=True)
+    assess_type = Column(Integer, nullable=True)
+    ao_id = Column(Integer, nullable=True)
+    academic_batch_id = Column(Integer, nullable=True)
+    semester_id = Column(Integer, nullable=True)
+    crs_id = Column(Integer, nullable=True)
+    section_id = Column(Integer, nullable=True)
+    student_name = Column(String(100), nullable=True)
+    student_usn = Column(String(50), nullable=True)
+    clo_id = Column(Integer, nullable=True)
+    ao_weightage = Column(Float, nullable=True)
+    threshold_ao_direct_attainment = Column(Float, nullable=True)
+    threshold_ao_direct_attainment_level = Column(Float, nullable=True)
+    average_ao_direct_attainment = Column(Float, nullable=True)
+    average_ao_direct_attainment_level = Column(Float, nullable=True)
+    created_by = Column(Integer, nullable=True)
+    created_date = Column(Date, nullable=True)
+    modified_by = Column(Integer, nullable=True)
+    modified_date = Column(Date, nullable=True)
+
+
+class CudosTier1StudentSectionCloOverallCiaAttainment(Base):
+    __tablename__ = "cudos_tier1_student_section_clo_overall_cia_attainment"
+
+    id = Column("ssclo_cia_id", Integer, primary_key=True, autoincrement=True)
+    academic_batch_id = Column(Integer, nullable=True)
+    semester_id = Column(Integer, nullable=True)
+    crs_id = Column(Integer, nullable=True)
+    section_id = Column(Integer, nullable=True)
+    student_name = Column(String(100), nullable=True)
+    student_usn = Column(String(50), nullable=True)
+    clo_id = Column(Integer, nullable=True)
+    cia_weightage = Column(Integer, nullable=True)
+    threshold_ao_direct_attainment = Column(Float, nullable=True)
+    threshold_ao_direct_attainment_level = Column(Float, nullable=True)
+    average_ao_direct_attainment = Column(Float, nullable=True)
+    average_ao_direct_attainment_level = Column(Float, nullable=True)
+    created_by = Column(Integer, nullable=True)
+    created_date = Column(Date, nullable=True)
+    modified_by = Column(Integer, nullable=True)
+    modified_date = Column(Date, nullable=True)
+
+
+class CudosTier1StudentCrsCloOverallAttainment(Base):
+    __tablename__ = "cudos_tier1_student_crs_clo_overall_attainment"
+
+    id = Column("stud_crs_oa_id", Integer, primary_key=True, autoincrement=True)
+    academic_batch_id = Column(Integer, nullable=True)
+    semester_id = Column(Integer, nullable=True)
+    crs_id = Column(Integer, nullable=True)
+    student_name = Column(String(100), nullable=True)
+    student_usn = Column(String(50), nullable=True)
+    clo_id = Column(Integer, nullable=True)
+    crs_da_weightage = Column(Float, nullable=True)
+    crs_ia_weightage = Column(Float, nullable=True)
+    threshold_clo_da_attainment = Column(Float, nullable=True)
+    threshold_clo_da_attainment_level = Column(Float, nullable=True)
+    threshold_clo_ia_attainment = Column(Float, nullable=True)
+    average_clo_da_attainment = Column(Float, nullable=True)
+    average_clo_da_attainment_level = Column(Float, nullable=True)
+    average_clo_ia_attainment = Column(Float, nullable=True)
+    threshold_clo_overall_attainment = Column(Float, nullable=True)
+    average_clo_overall_attainment = Column(Float, nullable=True)
+    created_by = Column(Integer, nullable=True)
+    created_date = Column(Date, nullable=True)
+    modified_by = Column(Integer, nullable=True)
+    modified_date = Column(Date, nullable=True)
+
+
+class CudosTier1CrsCloOverallAttainment(Base):
+    __tablename__ = "cudos_tier1_crs_clo_overall_attainment"
+
+    id = Column("crs_clo_oall_id", Integer, primary_key=True, autoincrement=True)
+    academic_batch_id = Column(Integer, nullable=True)
+    semester_id = Column(Integer, nullable=True)
+    crs_id = Column(Integer, nullable=True)
+    clo_id = Column(Integer, nullable=True)
+    crs_da_weightage = Column(Float, nullable=True)
+    crs_ia_weightage = Column(Float, nullable=True)
+    threshold_clo_da_attainment = Column(Float, nullable=True)
+    threshold_clo_da_attainment_level = Column(Float, nullable=True)
+    threshold_clo_ia_attainment = Column(Float, nullable=True)
+    average_clo_da_attainment = Column(Float, nullable=True)
+    average_clo_da_attainment_level = Column(Float, nullable=True)
+    average_clo_ia_attainment = Column(Float, nullable=True)
+    threshold_clo_overall_attainment = Column(Float, nullable=True)
+    threshold_clo_overall_attainment_level = Column(Float, nullable=True)
+    average_clo_overall_attainment = Column(Float, nullable=True)
+    average_clo_overall_attainment_level = Column(Float, nullable=True)
+    created_by = Column(Integer, nullable=True)
+    created_date = Column(Date, nullable=True)
+    modified_by = Column(Integer, nullable=True)
+    modified_date = Column(Date, nullable=True)
+
+
+class CudosTier1SectionCloAoAttainment(Base):
+    __tablename__ = "cudos_tier1_section_clo_ao_attainment"
+
+    id = Column("sclo_ao_id", Integer, primary_key=True, autoincrement=True)
+    assess_type = Column(Integer, nullable=True)
+    ao_id = Column(Integer, nullable=True)
+    academic_batch_id = Column(Integer, nullable=True)
+    semester_id = Column(Integer, nullable=True)
+    crs_id = Column(Integer, nullable=True)
+    section_id = Column(Integer, nullable=True)
+    clo_id = Column(Integer, nullable=True)
+    ao_weightage = Column(Float, nullable=True)
+    threshold_ao_direct_attainment = Column(Float, nullable=True)
+    threshold_ao_direct_attainment_level = Column(Float, nullable=True)
+    average_ao_direct_attainment = Column(Float, nullable=True)
+    average_ao_direct_attainment_level = Column(Float, nullable=True)
+    created_by = Column(Integer, nullable=True)
+    created_date = Column(Date, nullable=True)
+    modified_by = Column(Integer, nullable=True)
+    modified_date = Column(Date, nullable=True)
+
+
+class CudosTier1AttainmentLevels(Base):
+    __tablename__ = "cudos_tier1_attainment_levels"
+
+    id = Column("tal_id", Integer, primary_key=True, autoincrement=True)
+    academic_batch_id = Column(Integer, nullable=True)
+    semester_id = Column(Integer, nullable=True)
+    crs_id = Column(Integer, nullable=True)
+    direct_lb_marks = Column(Float, nullable=True)
+    direct_hb_marks = Column(Float, nullable=True)
+    attainment_level = Column(Integer, nullable=True)
+    dal_justification = Column(String(2000), nullable=True)
+    indirect_lb_marks = Column(Float, nullable=True)
+    indirect_hb_marks = Column(Float, nullable=True)
+    ial_justification = Column(String(2000), nullable=True)
+    created_by = Column(Integer, nullable=True)
+    created_date = Column(Date, nullable=True)
+    modified_by = Column(Integer, nullable=True)
+    modified_date = Column(Date, nullable=True)
+
+# Aliases for Tier-II models to support legacy names in First Year Course Attainment module
+CudosTier2StudentSectionCloAoAttainment = CudosTierIIStudentSectionCloAoAttainment
+CudosTier2StudentSectionCloOverallCiaAttainment = CudosTierIIStudentSectionCloOverallCiaAttainment
+CudosTier2SectionCloAoAttainment = CudosTierIISectionCloAoAttainment
+
+
+# ============================
+# Consolidated PO Attainment Module Models
+# ============================
+
+class CudosAssessmentOccasions(Base):
+    __tablename__ = 'cudos_assessment_occasions'
+
+    ao_id = Column(MEDIUMINT(unsigned=True), primary_key=True, autoincrement=True)
+    mte_flag = Column(TINYINT(unsigned=True), default=0)
+    qpd_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    ao_name = Column(String(100), nullable=True)
+    ao_description = Column(String(2000), nullable=True)
+    ao_method_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    ao_type_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    co_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    pi_code = Column(MEDIUMINT(unsigned=True), nullable=True)
+    bloom_level_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    weightage = Column(Float(8, 2), nullable=True)
+    min_marks = Column(Float(10, 2), nullable=True)
+    max_marks = Column(Float(10, 2), nullable=True)
+    avg_cia_marks = Column(DECIMAL(8, 2), nullable=True)
+    academic_batch_id = Column(Integer, nullable=True)
+    term_id = Column(Integer, nullable=True)
+    crs_id = Column(Integer, nullable=True)
+    section_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    created_by = Column(Integer, nullable=True)
+    modified_by = Column(Integer, nullable=True)
+    created_date = Column(Date, nullable=True)
+    modified_date = Column(Date, nullable=True)
+    status = Column(Integer, nullable=True)
+    rubrics_qp_status = Column(TINYINT(1), nullable=True)
+    import_ref_ao_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    direct_method = Column(Integer, nullable=True)
+    co_indirect_weightage = Column(TINYINT, nullable=True)
+    cmot_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    sot_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    crclm_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+
+
+class CudosIndirectAttainment(Base):
+    __tablename__ = 'cudos_indirect_attainment'
+
+    ia_id = Column(MEDIUMINT(unsigned=True), primary_key=True, autoincrement=True)
+    survey_id = Column(Integer, nullable=True)
+    academic_batch_id = Column(Integer, nullable=True)
+    crs_id = Column(Integer, nullable=True)
+    entity_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    actual_id = Column(MEDIUMINT, nullable=True)
+    ia_percentage = Column(Float(8, 2), nullable=True)
+    attainment_level = Column(Float(8, 2), nullable=True)
+    average_score = Column(Float(8, 2), nullable=True)
+    co_indirect_weightage = Column(TINYINT, nullable=True)
+    crclm_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+
+
+class CudosSuSurvey(Base):
+    __tablename__ = 'cudos_su_survey'
+
+    survey_id = Column(Integer, primary_key=True, autoincrement=True)
+    name = Column(String(200), nullable=False)
+    sub_title = Column(String(500), nullable=True)
+    template_id = Column(Integer, nullable=True)
+    dept_id = Column(Integer, nullable=True)
+    pgm_id = Column(Integer, nullable=True)
+    semester_id = Column(Integer, nullable=True)
+    crs_id = Column(MEDIUMINT, nullable=True)
+    section_id = Column(String(50), nullable=True)
+    su_type_id = Column(Integer, nullable=True)
+    su_for = Column(Integer, nullable=True)
+    bulk_name = Column(String(200), nullable=True)
+    intro_text = Column(Text, nullable=True)
+    end_text = Column(Text, nullable=True)
+    start_date = Column(Date, nullable=True)
+    end_date = Column(Date, nullable=True)
+    status = Column(TINYINT(1), nullable=True)
+    threshold_value = Column(MEDIUMINT(unsigned=True), nullable=True)
+    su_ans_tmplts = Column(Integer, nullable=True)
+    su_stakeholder_group = Column(TINYINT(unsigned=True), nullable=True)
+    created_on = Column(DateTime, nullable=True)
+    created_by = Column(Integer, nullable=True)
+    modified_on = Column(DateTime, nullable=True)
+    modified_by = Column(Integer, nullable=True)
+    academic_batch_id = Column(Integer, nullable=True)
+    host_option = Column(TINYINT(1), nullable=True)
+    crclm_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    crclm_term_id = Column(MEDIUMINT, nullable=True)
+
+
+class CudosTierIiPoDirectAttainment(Base):
+    __tablename__ = 'cudos_tier_ii_po_direct_attainment'
+
+    po_da_id = Column(MEDIUMINT(unsigned=True), primary_key=True, autoincrement=True)
+    academic_batch_id = Column(Integer, nullable=True)
+    semester_id = Column(Integer, nullable=True)
+    crs_id = Column(Integer, nullable=True)
+    po_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    direct_attainment = Column(Float(8, 2), nullable=True)
+    attainment_level = Column(Float(8, 2), nullable=True)
+    average_po_direct_attainment = Column(Float(8, 2), nullable=True)
+    average_po_attainment_level = Column(Float(8, 2), nullable=True)
+    threshold_po_direct_attainment = Column(Float(8, 2), nullable=True)
+    threshold_po_attainment_level = Column(Float(8, 2), nullable=True)
+    hml_weighted_average_da = Column(Float(8, 2), nullable=True)
+    hml_wtd_avg_attainment_level = Column(Float(8, 2), nullable=True)
+    hml_weighted_multiply_maplevel_da = Column(Float(8, 2), nullable=True)
+    hml_wtd_avg_mul_attainment_level = Column(Float(8, 2), nullable=True)
+    created_by = Column(Integer, nullable=True)
+    created_date = Column(Date, nullable=True)
+    modified_by = Column(Integer, nullable=True)
+    modified_date = Column(Date, nullable=True)
+    crclm_term_id = Column(MEDIUMINT, nullable=True)
+    crclm_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+
+
+class CudosPoExtraCocurricularActivity(Base):
+    __tablename__ = 'cudos_po_extra_cocurricular_activity'
+
+    po_extca_id = Column(MEDIUMINT(unsigned=True), primary_key=True, autoincrement=True)
+    pgm_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    crclm_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    term_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    activity_name = Column(String(255), nullable=True)
+    activity_description = Column(String(2000), nullable=True)
+    organized_by_address = Column(String(2000), nullable=True)
+    conducted_date = Column(Date, nullable=True)
+    completion_date = Column(Date, nullable=True)
+    finalized = Column(Enum('yes', 'no'), nullable=True)
+    created_by = Column(MEDIUMINT(unsigned=True), nullable=True)
+    modified_by = Column(MEDIUMINT(unsigned=True), nullable=True)
+    created_date = Column(Date, nullable=True)
+    modified_date = Column(Date, nullable=True)
+
+
+class CudosPoRubricsCriteria(Base):
+    __tablename__ = 'cudos_po_rubrics_criteria'
+
+    rubrics_criteria_id = Column(MEDIUMINT(unsigned=True), primary_key=True, autoincrement=True)
+    po_extca_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    criteria = Column(String(100), nullable=True)
+    created_by = Column(MEDIUMINT(unsigned=True), nullable=True)
+    modified_by = Column(MEDIUMINT(unsigned=True), nullable=True)
+    created_date = Column(Date, nullable=True)
+    modified_date = Column(Date, nullable=True)
+
+
+class CudosPoRubricsDirectAttainment(Base):
+    __tablename__ = 'cudos_po_rubrics_direct_attainment'
+
+    po_rda_id = Column(MEDIUMINT(unsigned=True), primary_key=True, autoincrement=True)
+    crclm_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    crclm_term_id = Column(MEDIUMINT, nullable=True)
+    po_extca_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    rubrics_criteria_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    po_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    po_rubrics_attainment = Column(Float(8, 2), nullable=True)
+    attainment_level = Column(Float(8, 2), nullable=True)
+    created_by = Column(MEDIUMINT(unsigned=True), nullable=True)
+    created_date = Column(Date, nullable=True)
+    modified_by = Column(MEDIUMINT(unsigned=True), nullable=True)
+    modified_date = Column(Date, nullable=True)
+
+
+class CudosTier1PoDirectAttainment(Base):
+    __tablename__ = 'cudos_tier1_po_direct_attainment'
+
+    po_da_id = Column(MEDIUMINT(unsigned=True), primary_key=True, autoincrement=True)
+    crclm_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    crclm_term_id = Column(MEDIUMINT, nullable=True)
+    crs_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    po_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    threshold_po_direct_attainment = Column(Float(8, 2), nullable=True)
+    threshold_po_direct_attainment_level = Column(Float(8, 2), nullable=True)
+    average_po_direct_attainment = Column(Float(8, 2), nullable=True)
+    average_po_direct_attainment_level = Column(Float(8, 2), nullable=True)
+    average_da = Column(Float(8, 2), nullable=True)
+    average_da_level = Column(Float(8, 2), nullable=True)
+    hml_weighted_average_da = Column(Float(8, 2), nullable=True)
+    hml_weighted_average_da_level = Column(Float(8, 2), nullable=True)
+    hml_weighted_multiply_maplevel_da = Column(Float(8, 2), nullable=True)
+    hml_weighted_multiply_maplevel_da_level = Column(Float(8, 2), nullable=True)
+    created_by = Column(MEDIUMINT(unsigned=True), nullable=True)
+    created_date = Column(Date, nullable=True)
+    modified_by = Column(MEDIUMINT(unsigned=True), nullable=True)
+    modified_date = Column(Date, nullable=True)
+
+
+class CudosTierIiPoOverallAttainment(Base):
+    __tablename__ = 'cudos_tier_ii_po_overall_attainment'
+
+    po_oall_id = Column(MEDIUMINT(unsigned=True), primary_key=True, autoincrement=True)
+    crclm_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    crclm_term_id = Column(MEDIUMINT, nullable=True)
+    po_id = Column(MEDIUMINT(unsigned=True), nullable=True)
+    da_weightage = Column(MEDIUMINT(unsigned=True), nullable=True)
+    ia_weightage = Column(MEDIUMINT(unsigned=True), nullable=True)
+    da_percentage = Column(Float(8, 2), nullable=True)
+    ia_percentage = Column(Float(8, 2), nullable=True)
+    overall_attainment = Column(Float(8, 2), nullable=True)
+    attainment_level = Column(Float(8, 2), nullable=True)
+    created_by = Column(MEDIUMINT(unsigned=True), nullable=True)
+    created_date = Column(Date, nullable=True)
+    modified_by = Column(MEDIUMINT(unsigned=True), nullable=True)
+    modified_date = Column(Date, nullable=True)
+
+
+class CudosProgramType(Base):
+    __tablename__ = 'cudos_program_type'
+
+    pgmtype_id = Column(MEDIUMINT(unsigned=True), primary_key=True, autoincrement=True)
+    pgmtype_name = Column(String(100), nullable=False)
+    pgmtype_description = Column(String(2000), nullable=True)
+    created_by = Column(MEDIUMINT(unsigned=True), nullable=True)
+    modified_by = Column(MEDIUMINT(unsigned=True), nullable=True)
+    create_date = Column(Date, nullable=True)
+    modify_date = Column(Date, nullable=True)
+    status = Column(TINYINT(1), nullable=True)

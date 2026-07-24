@@ -480,7 +480,7 @@ from app.api.v1.cudo_module.assessments.manage_cia_occasion.api import (
     router as manage_cia_occasion_router
 )
 
-from app.api.v1.cudo_module.mte_module.mte_api import router as mte_router
+from app.api.v1.cudo_module.mte_module.mte_api import router as mte_qp_router
 
 
 # ATTAINMENT THRESHOLD LEVELS
@@ -498,11 +498,26 @@ from app.api.v1.cudo_module.attainment.cce_data_import.api import (
 from app.api.v1.cudo_module.attainment.see_data_import.api import (
     router as see_data_import_router
 )
+from app.api.v1.cudo_module.attainment.consolidated_po_attainment.consolidated_po_attainment_api import (
+    router as consolidated_po_attainment_router
+)
+
+from app.api.v1.cudo_module.attainment.mte_co_attainment.api.mte_co_attainment_api import (
+    router as mte_attainment_router
+)
+
+from app.api.v1.cudo_module.attainment.first_year_course.first_year_course_api import (
+    router as first_year_course_router
+)
 
 mte_data_import_module = __import__("app.api.v1.cudo_module.mte data import.mte_data_import_api", fromlist=["router"])
 mte_data_import_router = mte_data_import_module.router
 
 router = APIRouter()
+
+router.include_router(mte_attainment_router) #mte attainment router
+
+router.include_router(first_year_course_router)
 
 router.include_router(
     mte_data_import_router, 
@@ -516,10 +531,11 @@ router.include_router(
 
 
 router.include_router(
-    mte_router,
+    mte_qp_router,
     prefix="/mte",
     tags=["MTE"]
 )
+
 
 
 
@@ -550,6 +566,12 @@ router.include_router(
     see_data_import_router,
     prefix="/assessments/see_import",
     tags=["SEE Data Import"]
+)
+
+router.include_router(
+    consolidated_po_attainment_router,
+    prefix="/tier-ii/consolidated-po-attainment",
+    tags=["Consolidated PO Attainment"]
 )
 
 
