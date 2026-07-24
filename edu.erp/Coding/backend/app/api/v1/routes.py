@@ -508,6 +508,14 @@ from app.api.v1.cudo_module.attainment.mte_co_attainment.api.mte_co_attainment_a
 
 from app.api.v1.cudo_module.attainment.first_year_course.first_year_course_api import (
     router as first_year_course_router
+from app.api.v1.cudo_module.attainment.co_section_attainment.api import (
+    router as co_section_attainment_router
+)
+from app.api.v1.cudo_module.attainment.course_co_attainment.api import (
+    router as course_co_attainment_router
+)
+from app.api.v1.cudo_module.attainment.po_attainment.api import (
+    router as po_attainment_router
 )
 
 mte_data_import_module = __import__("app.api.v1.cudo_module.mte data import.mte_data_import_api", fromlist=["router"])
@@ -572,6 +580,21 @@ router.include_router(
     consolidated_po_attainment_router,
     prefix="/tier-ii/consolidated-po-attainment",
     tags=["Consolidated PO Attainment"]
+    co_section_attainment_router,
+    prefix="/co-section-attainment",
+    tags=["CO Section Attainment"]
+)
+
+router.include_router(
+    course_co_attainment_router,
+    prefix="/course-co-attainment",
+    tags=["Course CO Attainment"]
+)
+
+router.include_router(
+    po_attainment_router,
+    prefix="/po-attainment",
+    tags=["PO Attainment"]
 )
 
 
