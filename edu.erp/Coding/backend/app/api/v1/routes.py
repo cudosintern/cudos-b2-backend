@@ -508,6 +508,7 @@ from app.api.v1.cudo_module.attainment.mte_co_attainment.api.mte_co_attainment_a
 
 from app.api.v1.cudo_module.attainment.first_year_course.first_year_course_api import (
     router as first_year_course_router
+)
 from app.api.v1.cudo_module.attainment.co_section_attainment.api import (
     router as co_section_attainment_router
 )
@@ -579,7 +580,10 @@ router.include_router(
 router.include_router(
     consolidated_po_attainment_router,
     prefix="/tier-ii/consolidated-po-attainment",
-    tags=["Consolidated PO Attainment"]
+    tags=["Consolidated PO Attainment"],
+)
+
+router.include_router(
     co_section_attainment_router,
     prefix="/co-section-attainment",
     tags=["CO Section Attainment"]
