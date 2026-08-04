@@ -253,7 +253,7 @@ def view_competencies_and_pis(po_id: int, db: Session = Depends(get_db)):
         return returnException(str(e))
 
 @router.get("/get_bos_comments")
-def get_bos_comments(po_id: Optional[int] = None, crclm_id: Optional[int] = None, db: Session = Depends(get_db)):
+def get_bos_comments(po_id: Optional[int] = None, academic_batch_id: Optional[int] = None, db: Session = Depends(get_db)):
     """
     View BOS comments for a PO or Curriculum
     """
@@ -261,8 +261,8 @@ def get_bos_comments(po_id: Optional[int] = None, crclm_id: Optional[int] = None
         query = db.query(CudosComment)
         if po_id:
             query = query.filter(CudosComment.po_id == po_id)
-        if crclm_id:
-            query = query.filter(CudosComment.crclm_id == crclm_id)
+        if academic_batch_id:
+            query = query.filter(CudosComment.academic_batch_id == academic_batch_id)
             
         comments = query.all()
         return returnSuccess([

@@ -4783,7 +4783,7 @@ class CudosComment(Base):
     actual_id = Column(MEDIUMINT(unsigned=True))
     po_id = Column(MEDIUMINT(unsigned=True))
     clo_id = Column(MEDIUMINT(unsigned=True))
-    crclm_id = Column(MEDIUMINT(unsigned=True))
+    # crclm_id = Column(MEDIUMINT(unsigned=True))
     cmt_statement = Column(String(2000))
     status = Column(TINYINT)
     commented_by = Column(MEDIUMINT(unsigned=True))
@@ -4792,7 +4792,8 @@ class CudosComment(Base):
     modified_by = Column(Integer)
     created_date = Column(DateTime)
     modified_date = Column(DateTime)
-
+    academic_batch_id = Column(Integer, ForeignKey('iems_academic_batch.academic_batch_id', ondelete='CASCADE',
+                                                   onupdate='CASCADE'), nullable=True)
 
 class CudosWorkflowState(Base):
     __tablename__ = 'cudos_workflow_state'
@@ -7261,4 +7262,4 @@ class CudosProgramType(Base):
     modified_by = Column(MEDIUMINT(unsigned=True), nullable=True)
     create_date = Column(Date, nullable=True)
     modify_date = Column(Date, nullable=True)
-    status = Column(TINYINT(1), nullable=True)
+    status = Column(TINYINT(1), nullable=True)
