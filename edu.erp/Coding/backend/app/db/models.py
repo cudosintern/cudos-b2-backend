@@ -4303,7 +4303,7 @@ class CudosPoPeoMap(Base):
     pp_id = Column(Integer, primary_key=True, autoincrement=True)
     peo_id = Column(Integer, nullable=False)
     po_id = Column(Integer, nullable=False)
-    academic_batch_id = Column(Integer, nullable=False)
+    # academic_batch_id = Column(Integer, nullable=False)
     map_level = Column(String(15), nullable=True)
     justification = Column(Text, nullable=True)
     modified_by = Column(Integer, nullable=True)
@@ -6769,21 +6769,21 @@ class CudosDeptMissionElementMap(Base):
 # The following database tables are defined centrally here for CO Attainment (MTE)
 # and First Year Course Attainment (CCE, MTE, SEE) modules:
 
-class CudosCourseCloOwner(Base):
-    __tablename__ = 'cudos_course_clo_owner'
+# class CudosCourseCloOwner(Base):
+#     __tablename__ = 'cudos_course_clo_owner'
 
-    oid = Column(Integer, primary_key=True, autoincrement=True)
-    academic_batch_id = Column(Integer, nullable=False)
-    semester_id = Column(Integer, nullable=False)
-    crs_id = Column(Integer, nullable=False)
-    clo_owner_id = Column(Integer, nullable=True)
-    dept_id = Column(Integer, nullable=False)
-    last_date = Column(Date, nullable=True)
-    created_by = Column(Integer, nullable=True)
-    modified_by = Column(Integer, nullable=True)
-    created_date = Column(Date, nullable=True)
-    modified_date = Column(Date, nullable=True)
-    mte_finalize_flag = Column(Integer, nullable=True)
+#     oid = Column(Integer, primary_key=True, autoincrement=True)
+#     academic_batch_id = Column(Integer, nullable=False)
+#     semester_id = Column(Integer, nullable=False)
+#     crs_id = Column(Integer, nullable=False)
+#     clo_owner_id = Column(Integer, nullable=True)
+#     dept_id = Column(Integer, nullable=False)
+#     last_date = Column(Date, nullable=True)
+#     created_by = Column(Integer, nullable=True)
+#     modified_by = Column(Integer, nullable=True)
+#     created_date = Column(Date, nullable=True)
+#     modified_date = Column(Date, nullable=True)
+#     mte_finalize_flag = Column(Integer, nullable=True)
 
 
 class CudosOrgConfig(Base):
@@ -7263,3 +7263,66 @@ class CudosProgramType(Base):
     create_date = Column(Date, nullable=True)
     modify_date = Column(Date, nullable=True)
     status = Column(TINYINT(1), nullable=True)
+class CudosAttendeesNotes(Base):
+    __tablename__ = "cudos_attendees_notes"
+    attendees_id = Column(Integer,primary_key=True,autoincrement=True)
+    academic_batch_id = Column(Integer,ForeignKey("iems_academic_batch.academic_batch_id"),nullable=False)
+    attendees_name = Column(String(200),nullable=False)
+    attendees_notes = Column(Text,nullable=False)
+    created_by = Column(Integer,nullable=True)
+    created_date = Column(Date,nullable=True)
+    modified_by = Column(Integer,nullable=True)
+    modified_date = Column(Date,nullable=True)
+    academic_batch = relationship("IEMSAcademicBatch",foreign_keys=[academic_batch_id])
+
+class CudosCourseCloOwner(Base):
+    __tablename__ = "cudos_course_clo_owner"
+
+    oid = Column(MEDIUMINT(unsigned=True), primary_key=True, autoincrement=True)
+
+    academic_batch_id = Column(
+        Integer,
+        ForeignKey("iems_academic_batch.academic_batch_id"),
+        nullable=False
+    )
+
+    semester_id = Column(
+        Integer,
+        ForeignKey("iems_semester.semester_id"),
+        nullable=False
+    )
+
+    crs_id = Column(
+        Integer,
+        ForeignKey("iems_courses.crs_id"),
+        nullable=False
+    )
+
+    clo_owner_id = Column(
+        Integer,
+        ForeignKey("iems_users.id"),
+        nullable=True
+    )
+
+    dept_id = Column(
+        Integer,
+        ForeignKey("iems_department.dept_id"),
+        nullable=False
+    )
+
+    last_date = Column(Date)
+
+    created_by = Column(
+        Integer,
+        ForeignKey("iems_users.id")
+    )
+
+    modified_by = Column(
+        Integer,
+        ForeignKey("iems_users.id")
+    )
+
+    created_date = Column(Date)
+    modified_date = Column(Date)
+
+    mte_finalize_flag = Column(Integer)
