@@ -137,7 +137,7 @@ def get_bloom_levels(
             text(
                 "SELECT bloom_id, level "
                 "FROM cudos_bloom_level "
-                "WHERE status = 1"
+                # "WHERE status = 1"
             )
         )
         rows = result.fetchall()

@@ -29,12 +29,19 @@ from app.api.v1.cudo_module.faculty_contribution.econtent_development_certificat
 from app.api.v1.cudo_module.reports.faculty_reports_profile.faculty_reports_profile_api import router as faculty_reports_profile_router
 from app.api.v1.cudo_module.reports.faculty_contribution_data.faculty_contribution_data_api import router as faculty_contribution_data_router
 from app.api.v1.cudo_module.reports.department_vision_mission.department_vision_mission_api import router as department_vision_mission_router
-
+from app.api.v1.cudo_module.reports.department_curriculum_details_list.department_curriculum_details_list_api import router as department_curriculum_router
+from app.api.v1.cudo_module.reports.mapping_report.mapping_report_api import router as mapping_report_router
+from app.api.v1.cudo_module.reports.cia_tee_exam.cia_tee_exam_api import router as cia_tee_exam_report_router
 from ...api.auth import login, register, refresh_token
 from app.api.v1.cudo_module.survey.manage_su_question_types.api.question_type_api import router as question_type_router
 from app.api.v1.cudo_module.survey.manage_stakeholder_groups.api.stakeholder_group_api import router as stakeholder_group_router
 from app.api.v1.cudo_module.survey.manage_response_templates.api.response_template_api import router as response_template_router
 from app.api.v1.cudo_module.survey.manage_stakeholder.api.stakeholder_detail_api import router as stakeholder_detail_router
+from app.api.v1.cudo_module.reports.unmapped_competencies_report.unmapped_competencies_report_api import router as unmapped_competencies_report_router
+from app.api.v1.cudo_module.reports.unmapped_performance_indicators_report.unmapped_performance_indicators_report_api import router as unmapped_performance_indicators_report_router
+from app.api.v1.cudo_module.reports.question_paper_analysis_report.question_paper_analysis_report_api import router as question_paper_analysis_report_router
+from app.api.v1.cudo_module.reports.question_paper_audit_report.question_paper_audit_report_api import router as question_paper_audit_report_router
+
 # from ...api.v1.home import dashboard_info 
 # from ...api.v1.configurations.all_master import all_master
 # from ...api.v1.configurations.usermaster import user_master
@@ -480,7 +487,7 @@ from app.api.v1.cudo_module.assessments.manage_cia_occasion.api import (
     router as manage_cia_occasion_router
 )
 
-from app.api.v1.cudo_module.mte_module.mte_api import router as mte_router
+from app.api.v1.cudo_module.mte_module.mte_api import router as mte_qp_router
 
 
 # ATTAINMENT THRESHOLD LEVELS
@@ -498,11 +505,35 @@ from app.api.v1.cudo_module.attainment.cce_data_import.api import (
 from app.api.v1.cudo_module.attainment.see_data_import.api import (
     router as see_data_import_router
 )
+from app.api.v1.cudo_module.attainment.consolidated_po_attainment.consolidated_po_attainment_api import (
+    router as consolidated_po_attainment_router
+)
+
+from app.api.v1.cudo_module.attainment.mte_co_attainment.api.mte_co_attainment_api import (
+    router as mte_attainment_router
+)
+
+from app.api.v1.cudo_module.attainment.first_year_course.first_year_course_api import (
+    router as first_year_course_router
+)
+from app.api.v1.cudo_module.attainment.co_section_attainment.api import (
+    router as co_section_attainment_router
+)
+from app.api.v1.cudo_module.attainment.course_co_attainment.api import (
+    router as course_co_attainment_router
+)
+from app.api.v1.cudo_module.attainment.po_attainment.api import (
+    router as po_attainment_router
+)
 
 mte_data_import_module = __import__("app.api.v1.cudo_module.mte data import.mte_data_import_api", fromlist=["router"])
 mte_data_import_router = mte_data_import_module.router
 
 router = APIRouter()
+
+router.include_router(mte_attainment_router) #mte attainment router
+
+router.include_router(first_year_course_router)
 
 router.include_router(
     mte_data_import_router, 
@@ -516,10 +547,11 @@ router.include_router(
 
 
 router.include_router(
-    mte_router,
+    mte_qp_router,
     prefix="/mte",
     tags=["MTE"]
 )
+
 
 
 
@@ -550,6 +582,30 @@ router.include_router(
     see_data_import_router,
     prefix="/assessments/see_import",
     tags=["SEE Data Import"]
+)
+
+router.include_router(
+    consolidated_po_attainment_router,
+    prefix="/tier-ii/consolidated-po-attainment",
+    tags=["Consolidated PO Attainment"],
+)
+
+router.include_router(
+    co_section_attainment_router,
+    prefix="/co-section-attainment",
+    tags=["CO Section Attainment"]
+)
+
+router.include_router(
+    course_co_attainment_router,
+    prefix="/course-co-attainment",
+    tags=["Course CO Attainment"]
+)
+
+router.include_router(
+    po_attainment_router,
+    prefix="/po-attainment",
+    tags=["PO Attainment"]
 )
 
 
@@ -1436,6 +1492,46 @@ router.include_router(
     department_vision_mission_router,
     prefix="/department-vision-mission",
     tags=["Department Vision & Mission"]
+)
+
+router.include_router(
+    department_curriculum_router,
+    prefix="/department-curriculum",
+    tags=["Department Curriculum Details List"]
+)
+router.include_router(
+    cia_tee_exam_report_router,
+    prefix="/cia-tee-exam",
+    tags=["Continuous Internal Assessment (CIA) , Term End Examination (TEE) Report"]
+)
+router.include_router(
+    mapping_report_router,
+    prefix="/mapping-report",
+    tags=["Mapping Report"]
+)
+
+router.include_router(
+    unmapped_competencies_report_router,
+    prefix="/unmapped-competencies",
+    tags=["Unmapped Competencies Report"]
+)
+
+router.include_router(
+    unmapped_performance_indicators_report_router,
+    prefix="/unmapped-performance-indicators",
+    tags=["Unmapped Performance Indicators Report"]
+)
+
+router.include_router(
+    question_paper_analysis_report_router,
+    prefix="/question-paper-analysis",
+    tags=["Question Paper Analysis Report"]
+)
+
+router.include_router(
+    question_paper_audit_report_router,
+    prefix="/question-paper-audit",
+    tags=["Question Paper Audit Report"]
 )
 
 router.include_router(
